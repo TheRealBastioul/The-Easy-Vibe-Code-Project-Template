@@ -1,0 +1,29 @@
+{
+  "permissions": {
+    "deny": [
+      "Agent",
+      "CronCreate",
+      "ScheduleWakeup",
+      "Monitor",
+      "Read(./node_modules/**)",
+      "Read(./vendor/**)",
+      "Read(./.venv/**)",
+      "Read(./dist/**)",
+      "Read(./build/**)",
+      "Read(./out/**)",
+      "Read(./.next/**)",
+      "Read(./coverage/**)",
+      "Read(./target/**)",
+      "Read(./**/*.min.js)",
+      "Read(./**/*.map)",
+      "Read(./package-lock.json)",
+      "Read(./yarn.lock)",
+      "Read(./pnpm-lock.yaml)",
+      "Read(./poetry.lock)",
+      "Read(./Cargo.lock)",
+      "Read(./composer.lock)",
+      "Read(./.env)",
+      "Read(./.env.*)"
+    ]
+  }
+}

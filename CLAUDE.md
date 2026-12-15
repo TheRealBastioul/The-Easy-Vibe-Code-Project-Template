@@ -4,26 +4,32 @@
 
 Code `src/` · Design `design/` · Plan `plans/` · Reference `ref/` · History `buildlogs/`.
 
-## Environment
-<!-- Delete lines that do not apply. -->
-- The user runs installs, servers, tests, builds and migrations. Claude writes code and gives exact commands.
-- The user commits and pushes. Claude never commits.
+@FLAGS.md
+@INDEX.md
 
 ## Workflow
 User commands: `/triage`, `/phase N`, `/save-context`.
-- New session: read plans/README.md, the current phase's Resume point, design/ARCHITECTURE.md. Nothing else until a task needs it.
-- Near the session limit, read .claude/skills/save-context/SKILL.md and follow it without being asked.
-- Phase size: one phase = one session (~100k tokens), one layer or feature slice, ~15 to 25 files.
+- New session with no command: read plans/README.md and the current phase's Resume point. A command's skill says what else to read.
+- Near the session limit mid-build, follow "Out of room mid-build" in .claude/skills/phase/SKILL.md without being asked.
+- Phase size: one phase = one session of about PHASE_TOKENS, one layer or feature slice, ~20 files per 100k.
 
 ## Context rules
 - Grep or Glob first, then Read only the matching range (offset, limit). Never read a whole large file to find one part.
-- Searches spanning many files, docs fetching and long logs go to a subagent; take back only its summary.
-- ref/error.md: Grep for the first error line and read around it. Read the whole file only if that finds nothing. Name the failing line before proposing a fix.
+- Read each file once per session; reuse what you read. Do not re-read a file to check an edit.
+- Search inline. Web search or fetch only when the task cannot proceed without it.
+- Do not explore: no repo-wide ls, tree or find. INDEX.md, the task's files and Grep say where to look. Check INDEX.md before writing a new helper or folder.
+- design/ (skip if DESIGN_DOCS=off): read only the needed section, and only when a task changes that area or you are unsure. ARCHITECTURE: new module, entry point or cross-layer call. DATAFLOW: models, stores, integrations. SECURITY: auth, permissions, input handling, secrets. UI/UX: shared components, screens, flows.
+- Put independent reads, greps and edits in one message, not one per turn.
+- Change existing files with Edit; Write only new files.
+- If CLAUDE_RUNS_COMMANDS=on: use quiet or summary flags; run only the checks for changed code, the full suite once at the end.
+- ref/decisions.md: Grep by keyword; never read it whole.
+- ref/error.md: Grep for the first error line and read around it. Read the whole file only if that finds nothing. Name the failing line before proposing a fix. Empty the file once the user confirms the fix.
 - Read buildlogs/ and plans/done/ only when the user asks.
 
 ## Rules
 - YAGNI: build only what the current task needs. No speculative abstractions, options, config or docs.
 - Docs record what code and git cannot. Never restate the code.
+- Docs once per phase: while building or making follow-up changes, edit no file in plans/, design/, ref/, buildlogs/ or INDEX.md. The /phase closing pass saves a build; /save-context saves follow-ups. Exceptions: running out of room mid-build, and emptying ref/error.md.
 
 ## Compact instructions
-Keep: current phase and task, files changed this session, unresolved errors, decisions made. Drop: file contents already written, resolved errors.
+Keep: current phase and task, tasks done, files changed this session, unresolved errors, decisions made, question answers, judgment calls, design facts changed (all pending the closing pass), follow-up changes not yet saved. Drop: file contents already written, resolved errors.

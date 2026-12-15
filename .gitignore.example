@@ -10,5 +10,7 @@ ref/*
 # .claude/
 # design/
 # CLAUDE.md
+# FLAGS.md
+# INDEX.md
 
 # Ideally, you will just want to have the src/ folder as your main repo

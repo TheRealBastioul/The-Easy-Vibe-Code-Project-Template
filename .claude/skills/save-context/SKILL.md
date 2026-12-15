@@ -1,37 +1,18 @@
 ---
 name: save-context
-description: Save session state before the user clears the session
+description: Update docs for follow-up changes made after a phase was built
 disable-model-invocation: true
 ---
 
-Save state so the next session can resume from files alone.
+Update the docs for follow-up changes (fixes, extra iterations) made after the latest phase's closing pass. Follow FLAGS.md. Not needed after a plain /phase build: its closing pass already saved.
 
-1. Current phase README: tick finished tasks, rewrite Resume point (where work stopped, next step, decisions not to redo). If the phase overran, move the remaining tasks into a new phase right after it.
-2. Update the table in plans/README.md.
-3. Update only the design/ files this session made wrong:
+Scope: only the follow-up changes in this session's context. If there are none, reply "Nothing to save" and stop.
+If writing design/ or buildlogs/, first read .claude/skills/phase/closing.md.
 
-| File | Update when |
-|---|---|
-| ARCHITECTURE.md | A module, entry point, route or job is added or moved |
-| DATAFLOW.md | A model, store or integration changes |
-| SECURITY.md | Auth, permissions, trust boundaries or secret handling change |
-| UI.md | A token or shared component changes |
-| UX.md | A screen or flow is added or changed |
-
-4. Write `buildlogs/YYYY-MM-DD-<2 to 5 word slug>.md` (unique per day). Skip if the session only made trivial changes. 10 to 30 lines, no secrets or customer data (this folder is committed):
-
-````md
-# <Title>
-Date: YYYY-MM-DD · Phase: NN
-
-## Why
-<problem or requirement>
-
-## Changed
-- path: one line
-
-## Gotchas
-<not obvious from the diff; omit if none>
-````
-
-5. Reply with one line: what to type to resume, e.g. `/phase 3`.
+Each file edited once:
+1. INDEX.md: add, move or remove lines for folders and key files the follow-ups changed.
+2. ref/decisions.md: append judgment calls worth keeping, as `YYYY-MM-DD: <decision> (<why>)`.
+3. design/: if DESIGN_DOCS=on, only the files the follow-ups made wrong.
+4. buildlogs/: if BUILDLOGS=on, append a `## Follow-ups` section (or add to it) in that phase's log: why each change was needed, one line each, not what the diff shows. Create the log only if none exists.
+5. If CLAUDE_COMMITS=on, commit once; never push.
+6. Reply with one line, plus, if VERIFY=on, Verify checks for the follow-ups (run the automated ones yourself first if CLAUDE_RUNS_COMMANDS=on).
