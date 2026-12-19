@@ -53,13 +53,20 @@ mv .gitignore.example .gitignore        # Windows: Rename-Item .gitignore.exampl
 /triage
 ```
 
+Claude splits the work into phases, each sized for one session, and writes no code yet:
+- `plans/phase-01-<name>/README.md`, one per phase: goal, tasks, and open questions.
+- `plans/README.md`: the table of phases with their status (Planned, In progress, Built, Done) and what each depends on.
+- `plans/requests/<date>.md`: a copy of what you wrote. `START.md` is emptied for your next request.
+
+Read `plans/README.md` to check the order. Edit any phase README before you build it.
+
 **5. Build, verify, repeat.**
 
 ```text
 /phase 1
 ```
 
-Claude asks any open questions, builds, and gives you a Verify list. Say *"passed"* when it works, then `/clear` and `/phase 2`.
+Claude asks the phase's open questions, then builds it in `src/`. At the end it updates `INDEX.md`, `design/` and `buildlogs/` once, marks the phase Built, and gives you a Verify list. Check it yourself. When it works, say *"passed"*. The phase folder moves to `plans/done/` and is marked Done. Then `/clear` and `/phase 2`. If something fails, paste the error in chat.
 
 > [!TIP]
 > **Already have code?** Put it in `src/` and, before `/triage`, ask: *"Map the existing code in src/ into INDEX.md and the design/ docs."*
@@ -214,6 +221,6 @@ Delete the `"Agent"` line from `.claude/settings.json`.
 
 <div align="center">
 
-[MIT](LICENSE) · Created by **Vincent Herrera** · Happy building 🧱
+[MIT](../LICENSE) · Created by **Vincent Herrera** · Happy building 🧱
 
 </div>

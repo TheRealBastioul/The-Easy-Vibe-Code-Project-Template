@@ -6,6 +6,7 @@
       "ScheduleWakeup",
       "Monitor",
       "Read(./.git/**)",
+      "Read(./.github/README.md)",
       "Read(./**/node_modules/**)",
       "Read(./**/vendor/**)",
       "Read(./**/.venv/**)",
