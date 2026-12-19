@@ -1,7 +1,5 @@
 # Closing reference
 
-Read only when writing design/ or buildlogs/ (the /phase closing pass or /save-context).
-
 | File | Update when |
 |---|---|
 | ARCHITECTURE.md | How modules, entry points, stores or services connect changes |
@@ -16,7 +14,7 @@ Design docs are read by humans too. Diagrams show how parts connect; tables hold
 - Max ~15 nodes; past that, split by subgraph or into a second diagram. Edge labels: 1 to 4 words.
 - Quote labels that contain `( ) [ ] { } : ;` or `/`. Edit the changed nodes and edges in place; do not redraw a diagram.
 
-Buildlog: `buildlogs/YYYY-MM-DD-<2 to 5 word slug>.md`, unique per day, 5 to 15 lines, no secrets or customer data (this folder is committed). Never list files or changes; git has them.
+Buildlog: `buildlogs/YYYY-MM-DD-<2 to 5 word slug>.md`, unique per day, 3 to 8 lines, no secrets or customer data (this folder is committed). Never list files or changes; git has them.
 
 ````md
 # <Title>

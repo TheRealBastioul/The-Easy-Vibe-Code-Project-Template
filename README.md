@@ -2,313 +2,73 @@
 
 # 🧱 Claude Code Project Template
 
-### Build real apps with Claude Code in small, planned, verifiable phases.
-
-**Plan once. Build in slices. Verify. Repeat.**<br/>
-Lean on tokens, heavy on results, nothing you don't need.
-
-<br/>
+**Build real apps with Claude Code in small, planned, verifiable phases.**
 
 ![License: MIT](https://img.shields.io/badge/license-MIT-blue?style=for-the-badge)
 ![Built for Claude Code](https://img.shields.io/badge/built%20for-Claude%20Code-d97757?style=for-the-badge)
-![Method: YAGNI](https://img.shields.io/badge/method-YAGNI-2ea44f?style=for-the-badge)
 ![Token lean](https://img.shields.io/badge/tokens-lean-8957e5?style=for-the-badge)
 
-<br/>
-
-[**Quick start**](#-quick-start) &nbsp;·&nbsp;
-[**Daily loop**](#-the-daily-loop) &nbsp;·&nbsp;
-[**Commands**](#%EF%B8%8F-commands) &nbsp;·&nbsp;
-[**Flags**](#%EF%B8%8F-flags) &nbsp;·&nbsp;
-[**Folders**](#-folder-map) &nbsp;·&nbsp;
-[**FAQ**](#-faq)
+[Quick start](#quick-start) · [Flags](#flags) · [Daily use](#daily-use) · [Folders](#folders) · [Working with others](#working-with-others) · [FAQ](#faq)
 
 </div>
 
-<br/>
-
-> [!NOTE]
-> **The idea in one sentence:** you write what you want in plain English, Claude turns it into phases that each fit in one session, builds one phase at a time, writes the docs **once** at the end of each phase, and hands you a checklist to verify it.
-
----
-
-## ✨ Why this template
-
-<table>
-<tr>
-<td width="50%" valign="top">
-
-### 🧩 Phases that fit a session
-Work is split into slices sized by `PHASE_TOKENS` (default 100k, about 20 files). Each phase is planned, built, documented and verified in one sitting, so Claude never loses the thread.
-
-</td>
-<td width="50%" valign="top">
-
-### 🪙 Built to save tokens
-Workflows load only when you call them. Docs are written once per phase, not after every file. Junk files are blocked from being read at all.
-
-</td>
-</tr>
-<tr>
-<td valign="top">
-
-### 🎛️ On/off flags
-Don't want tests? Code comments? A verify step? Flip a switch in `FLAGS.md`. Block subagents and background tools in `settings.json`.
-
-</td>
-<td valign="top">
-
-### 🗺️ Docs humans actually read
-Architecture, data flow and security docs come with **Mermaid diagrams**, kept current automatically at the end of every phase.
-
-</td>
-</tr>
-<tr>
-<td valign="top">
-
-### 📥 One inbox for ideas
-Drop any request into `START.md`, run `/triage`, and it lands in the right phase without redoing finished work.
-
-</td>
-<td valign="top">
-
-### 🔁 Survives `/clear`
-Everything Claude needs lives in files. Start a fresh session anytime and pick up exactly where you left off.
-
-</td>
-</tr>
-</table>
-
----
-
-## 🧭 How it works
+You write what you want in plain English. Claude splits it into **phases** that each fit one session, builds one phase at a time, updates the docs once at the end, and hands you a short checklist to verify.
 
 ```mermaid
 flowchart LR
-    spec(["📝 Your spec<br/>in ref/"]) --> start["📥 START.md"]
-    start --> triage["/triage"]
+    spec(["📝 Spec in ref/"]) --> triage["/triage"]
     triage --> phase["/phase N"]
-    phase --> verify{"✅ Verify<br/>passes?"}
-    verify -- "No" --> err["Paste output into<br/>ref/error.md"]
-    err --> fix["Claude fixes it"] --> verify
-    verify -- "Yes" --> ok["Tell Claude<br/>it passed"]
-    ok --> clear["/clear"] --> phase
+    phase --> verify{"✅ Passes?"}
+    verify -- "No" --> fix["Paste the error in chat"] --> phase
+    verify -- "Yes" --> next["/clear, next phase"] --> phase
 ```
 
-Every phase moves through four states. `plans/README.md` shows where each one stands.
-
-```mermaid
-stateDiagram-v2
-    direction LR
-    state "Planned" as P
-    state "In progress" as I
-    state "Built (awaiting verify)" as B
-    state "Done" as D
-    [*] --> P: /triage
-    P --> B: /phase N
-    P --> I: session ran out
-    I --> B: /phase N again
-    B --> D: you confirm it passed
-    D --> [*]
-```
-
-> [!TIP]
-> With `VERIFY=off` a phase goes straight from building to **Done**.
+- **Phases fit a session**, so Claude never loses the thread.
+- **Lean on tokens**: workflows load only when you run them, docs are written once per phase, junk files can't be read.
+- **Survives `/clear`**: everything lives in files, so any new session picks up where you left off.
+- **Switches, not prompts**: tests, comments, verify steps and reply length are set in `FLAGS.md`.
 
 ---
 
-## 🚀 Quick start
+## Quick start
 
-> [!IMPORTANT]
-> **You need:** [Claude Code](https://code.claude.com/docs/en/setup.md) and [Git](https://git-scm.com/downloads).
+You need [Claude Code](https://code.claude.com/docs/en/setup.md) and [Git](https://git-scm.com/downloads).
 
-### 1 · Get the template
-
-Click [**Use this template**](https://github.com/TheRealBastioul/The-Easy-Vibe-Code-Project-Template/generate) on GitHub, or clone it:
+**1. Get the template.** Click [**Use this template**](https://github.com/TheRealBastioul/The-Easy-Vibe-Code-Project-Template/generate), or:
 
 ```bash
 git clone https://github.com/TheRealBastioul/The-Easy-Vibe-Code-Project-Template.git my-app
 cd my-app
+rm -rf .git && git init                 # Windows: Remove-Item -Recurse -Force .git; git init
+mv .gitignore.example .gitignore        # Windows: Rename-Item .gitignore.example .gitignore
 ```
 
-### 2 · Make it yours
+**2. Write a spec.** Ask any Claude chat to interview you and write a markdown spec with one `##` heading per area (features, screens, data, stack, security). Save it in `ref/`, e.g. `ref/my-app-spec.md`.
 
-Start a fresh git history and turn on the ignore file, so your plans and private notes stay out of git:
+**3. Set up.** Put one line describing your app at the top of `CLAUDE.md`, and check the [flags](#flags). Once your stack exists, add its exact commands (typecheck, test, lint) under **Commands** in `src/CLAUDE.md` so Claude never guesses.
 
-| | macOS / Linux | Windows PowerShell |
-|---|---|---|
-| **Fresh history** | `rm -rf .git && git init` | `Remove-Item -Recurse -Force .git; git init` |
-| **Ignore file** | `mv .gitignore.example .gitignore` | `Rename-Item .gitignore.example .gitignore` |
-
-> [!TIP]
-> **Already have code?** Drop it into `src/`, open Claude Code, and before your first `/triage` ask in chat:
-> *"Map the existing code in src/ into INDEX.md and the design/ docs."*
-> Claude fills in the index and design docs once, so triage and every phase know where everything is instead of searching.
-
-### 3 · Write your app spec
-
-Ask Claude (claude.ai or any chat) to interview you:
-
-```text
-I want to build <your app idea>. Ask me questions one at a time until you
-understand it, then write a detailed markdown spec with one ## heading per
-area: purpose, users, each feature, screens, data, tech stack, and security.
-```
-
-Save the answer as a file in `ref/`:
-
-```text
-my-app/
-└── ref/
-    └── my-app-spec.md
-```
-
-### 4 · Two-minute setup
-
-| File | Do this |
-|---|---|
-| `CLAUDE.md` | Replace the top comment with **one line**: what the app is and who it is for. |
-| `FLAGS.md` | Set your phase size and flip any switch you want. Defaults are sensible. See [Flags](#%EF%B8%8F-flags). |
-| `src/CLAUDE.md` | Once your stack exists, fill in **Commands** (typecheck, one test file, lint). |
-
-### 5 · Plan the project
-
-Write this in `START.md`:
-
-```text
-Prepare my project using the .md file in the ref folder and create all the
-plans needed for the project. If there are open questions, address them at
-the phase they affect.
-```
-
-Open Claude Code in the project folder and run:
+**4. Plan.** Write in `START.md`: *"Plan my project from the spec in ref/."* Then in Claude Code:
 
 ```text
 /triage
 ```
 
-Claude reads your spec and creates numbered phases in `plans/`. **No code is written yet.** It asks only the questions that change the phase order; everything else waits for its phase.
-
-### 6 · Build phase 1
+**5. Build, verify, repeat.**
 
 ```text
 /phase 1
 ```
 
-1. If the phase has **open questions**, Claude asks them all at once and waits. Answer in one message.
-2. Claude **builds every task** without stopping, writing code only.
-3. At the end it does **one docs pass**: status table, `INDEX.md`, decisions, design docs and diagrams, buildlog.
-4. It replies with its **judgment calls** and a **Verify checklist** for you to run.
-
-### 7 · Verify and move on
-
-| Result | What to do |
-|---|---|
-| ✅ **It works** | Say *"passed"*. After a `/clear`, type `/phase 1 verified` instead. |
-| ❌ **Something fails** | Paste the error into `ref/error.md` and say *"read ref/error.md"*. |
-
-Then start the next one:
-
-```text
-/clear
-/phase 2
-```
-
-🎉 Repeat until every phase is **Done**.
-
----
-
-## 🔁 The daily loop
-
-| Situation | You do | Claude does |
-|---|---|---|
-| 🆕 Start a phase | `/phase N` | Reads that phase's plan and the spec sections it points to, then builds |
-| ❓ Claude asks questions | Answer all of them in one message | Keeps going, records your answers at the end |
-| ❌ A check fails | Paste output into `ref/error.md` | Finds the failing line, fixes it, empties the file once you confirm |
-| ✅ A check passes | Say *"passed"* (or `/phase N verified`) | Marks it Done, moves it to `plans/done/` |
-| ➕ More changes after a build | Ask for them, then `/save-context` | Changes code only, then updates the docs once |
-| 🔋 Session running low mid-build | Nothing | Saves a resume point and tells you to `/clear` and rerun `/phase N` |
-| 💡 New idea mid-project | Add it to `START.md`, then `/triage` | Slots it into the right phase |
-
-> [!IMPORTANT]
-> **You don't run `/save-context` after a normal build.** The end of `/phase N` already saved everything. Use `/save-context` only after **extra** changes you asked for once the phase was built.
-
----
-
-## 📥 Using START.md
-
-`START.md` is your **inbox**. Anything you want built, changed or fixed goes here first.
-
-```markdown
-# START
-
-Untriaged tasks. Write freely, then run `/triage`.
-
-- Add a dark mode toggle to the settings page
-- Login should lock the account after 5 failed attempts
-- The export button on the reports page crashes with large files
-- Read ref/payments-notes.md and plan Stripe checkout
-```
-
-Run `/triage` and Claude:
-
-- files each task into an existing or new phase, ordered so nothing gets redone,
-- copies your exact wording into that phase so nothing is lost,
-- records decisions in `ref/decisions.md`,
-- clears `START.md` for next time.
-
-> [!CAUTION]
-> Put tasks in `START.md`, not just in chat. Chat is gone after `/clear`; files are not.
-
----
-
-## 🗂️ What a phase looks like
-
-Each phase is a folder with one README, `plans/phase-03-auth/README.md`:
-
-```markdown
-# Phase 03: Auth
-Goal: Users can sign up, log in and log out.
-Refs: ref/my-app-spec.md § Authentication
-
-## Requested
-Login should lock the account after 5 failed attempts
-
-## Open questions
-- [ ] Email verification required before first login?
-
-## Tasks
-- [ ] Session middleware · files: src/server/auth.ts · done when: /me returns 401 logged out
-- [ ] Lockout after 5 failures · files: src/server/login.ts · done when: 6th attempt returns 423
-
-## Resume point
-```
-
-Every task names **the files it touches** and **one check that proves it's done**, so Claude goes straight to the right place and knows when to stop. **Refs** point at a *section* of your spec, so Claude reads just that part instead of the whole spec every phase. Status and dependencies live only in the `plans/README.md` table.
+Claude asks any open questions, builds, and gives you a Verify list. Say *"passed"* when it works, then `/clear` and `/phase 2`.
 
 > [!TIP]
-> Give your spec clear `##` headings (Authentication, Payments, ...). That's what Refs point at.
+> **Already have code?** Put it in `src/` and, before `/triage`, ask: *"Map the existing code in src/ into INDEX.md and the design/ docs."*
 
 ---
 
-## ⌨️ Commands
+## Flags
 
-| Command | Run it when | What happens |
-|---|---|---|
-| `/triage` | You wrote tasks in `START.md` | Tasks become phases in `plans/`; no code is written |
-| `/phase N` | Starting or resuming phase N | Builds the phase, writes docs once, gives you a Verify list |
-| `/phase N verified` | Phase N passed and you're in a new session | Marks it Done and moves it to `plans/done/` |
-| `/save-context` | You asked for extra changes after a phase was built | Updates the docs for those changes in one pass |
-| `/clear` | Between phases | Built in. Starts a fresh, cheap session |
-| `/context` | Curious what's using space | Built in. Shows context usage |
-
----
-
-## 🎛️ Flags
-
-### Behavior switches: `FLAGS.md`
-
-`FLAGS.md` is loaded with **every** message, so it holds only bare `KEY=value` lines (~60 tokens). The fine print lives in the skill or folder rule that uses each flag and loads only when needed.
+`FLAGS.md` controls how Claude works. Changes apply from your next session.
 
 ```ini
 PHASE_TOKENS=100k
@@ -319,239 +79,139 @@ DESIGN_DOCS=on
 BUILDLOGS=on
 CLAUDE_RUNS_COMMANDS=off
 CLAUDE_COMMITS=off
-SELF_STARTED_SKILLS=off
-SHORT_REPLIES=on
+REPLY_DETAIL=minimal
 ```
 
-**Phase size**
+| Flag | What it does |
+|---|---|
+| `PHASE_TOKENS` | Phase size, about 20 files per 100k. Keep `100k` unless you have a reason; re-run `/triage` after changing it. |
+| `TESTS` | `on`: tests for new logic. `off`: no tests and no testing advice; Verify is a short manual check. |
+| `CODE_COMMENTS` | `on`: comments only for a non-obvious *why*. `off`: none. |
+| `VERIFY` | `on`: a phase waits for you to say it passed. `off`: marked Done when built. |
+| `DESIGN_DOCS` | `on`: Claude keeps `design/` current. `off`: `design/` is ignored. |
+| `BUILDLOGS` | `on`: one short log per phase in `buildlogs/`. |
+| `CLAUDE_RUNS_COMMANDS` | `on`: Claude runs installs, builds and checks itself. `off`: it gives you the commands. |
+| `CLAUDE_COMMITS` | `on`: Claude commits once per phase, never pushes. |
+| `REPLY_DETAIL` | How much Claude says in chat: `none`, `minimal` (default), `normal`, `detailed`. |
 
-| Flag | Value | Effect |
-|---|---|---|
-| `PHASE_TOKENS` | **`100k` (recommended default)**, `150k`, `300k`, ... | `/triage` sizes each phase to fit about this much session context: roughly **20 files per 100k**. |
-
-> [!WARNING]
-> **Keep the default unless you have a reason not to.** Smaller phases mean sharper, cheaper sessions. Bigger phases mean fewer sessions, but every message carries more context, so each turn costs more and Claude makes more mistakes late in a long session. If you raise it, stay well under your model's context window and **re-run `/triage`** so existing phases are resized.
-
-**Switches**
-
-| Flag | `on` | `off` |
-|---|---|---|
-| `TESTS` | Tests for new logic, run in Verify | No tests; Verify is build/start plus a quick manual check |
-| `CODE_COMMENTS` | Comments only for a non-obvious *why* | No comments, except lint/type directives and license headers |
-| `VERIFY` | Phase waits for you to confirm it passed | Phase is marked Done when the build ends |
-| `DESIGN_DOCS` | `design/` is kept current; Claude reads a section when a task touches that area | `design/` is never read or written (`INDEX.md` is still kept) |
-| `BUILDLOGS` | One buildlog per phase | No buildlogs |
-| `CLAUDE_RUNS_COMMANDS` | Claude runs installs, builds and tests, runs the automated Verify checks itself and hands you only the manual ones | Claude gives you exact commands to run |
-| `CLAUDE_COMMITS` | Claude commits once per phase, never pushes | You commit |
-| `SELF_STARTED_SKILLS` | Claude may start skills on its own | Skills run only when you type them |
-| `SHORT_REPLIES` | No recaps: judgment calls, blockers, next step | Fuller replies |
-
-### Tool switches: `.claude/settings.json`
-
-Token-hungry tools are switched off with `permissions.deny`. A denied tool is **removed from Claude's tool list**: it costs zero tokens and can't be used, even in auto mode.
-
-| Deny entry | Blocks | Default |
-|---|---|---|
-| `"Agent"` | All subagents: Explore, Plan, general-purpose, forks | 🔒 blocked |
-| `"CronCreate"`, `"ScheduleWakeup"`, `"Monitor"` | Scheduled tasks, self-paced loops, background monitors | 🔒 blocked |
-| `"WebSearch"`, `"WebFetch"` | Web search and page fetching | 🔓 allowed |
-| `Read(...)` entries | `node_modules`, build output, lockfiles, `.env` | 🔒 blocked |
-
-> [!TIP]
-> **Delete a line to allow a tool; add one to block it.** A personal settings file can't override a deny, so the line itself has to go.
+Tools are switched off in `.claude/settings.json` under `permissions.deny`. Subagents, scheduled tasks, and reads of dependencies, build output, lockfiles and `.env` are blocked by default. Delete a line to allow it.
 
 ---
 
-## 📁 Folder map
+## Daily use
+
+| You want to | Do this |
+|---|---|
+| Plan new work | Add it to `START.md`, run `/triage` |
+| Give Claude extra context | Drop the file in `ref/` and mention it in a task (e.g. *"use ref/stripe-notes.md"*) |
+| Build a phase | `/phase N` |
+| Report a failure | Paste the first error and ~20 lines around it in chat, not the whole log |
+| Mark a phase passed | Say *"passed"* (after a `/clear`: `/phase N verified`) |
+| Save extra changes made after a build | `/save-context` |
+| Start fresh between phases | `/clear` |
+
+If a session runs out mid-phase, Claude saves a resume point. Run `/clear`, then the same `/phase N`.
+
+> [!IMPORTANT]
+> Put tasks in `START.md`, not just chat. Chat is gone after `/clear`; files are not.
+
+---
+
+## Folders
 
 ```text
 my-app/
-├── CLAUDE.md               Rules Claude reads every message
-├── FLAGS.md                Phase size and on/off behavior switches
-├── INDEX.md                Claude's flat map of the code (one line per folder)
-├── START.md                Your task inbox
-├── LICENSE
-├── src/                    Your app code
-│   └── CLAUDE.md           Code rules + exact commands (loads only in src/)
-├── design/                 Human-friendly docs with Mermaid diagrams
-│   ├── ARCHITECTURE.md     Stack and how the parts connect (diagram)
-│   ├── DATAFLOW.md         Models (ER diagram) and data flows
-│   ├── SECURITY.md         Trust boundaries, auth, secrets
-│   ├── UI.md               Tokens and shared components
-│   └── UX.md               Screens and user flows
-├── plans/                  Phases and progress
-│   ├── README.md           Status table for every phase
-│   ├── phase-NN-<slug>/    One folder per phase
-│   └── done/               Verified phases
-├── ref/                    Your spec and working notes
-│   ├── <your-spec>.md      You write it
-│   ├── decisions.md        Decisions log (Claude appends)
-│   └── error.md            Paste failing output here (emptied once fixed)
-├── buildlogs/              One short note per phase: why things changed
-└── .claude/
-    ├── settings.json       Tool switches and blocked files
-    └── skills/             /triage, /phase, /save-context
+├── CLAUDE.md      Rules Claude reads every message
+├── FLAGS.md       Your switches
+├── INDEX.md       Claude's map of the code
+├── START.md       Your task inbox
+├── src/           Your app code (src/CLAUDE.md: code rules and commands)
+├── design/        Architecture, data flow, security, UI/UX docs with diagrams
+├── plans/         One folder per phase; plans/README.md is the status table
+├── ref/           Your context: spec, notes, API docs, samples, anything Claude should use
+├── buildlogs/     Why things changed, one note per phase
+└── .claude/       Settings and the /triage, /phase, /save-context skills
 ```
 
-| Folder | Who writes it | When | In git |
-|---|---|---|---|
-| `src/` | Claude | While building | ✅ |
-| `INDEX.md` | Claude | Once, at the end of each phase | ✅ |
-| `design/` | Claude | Once, at the end of each phase | ✅ |
-| `buildlogs/` | Claude | Once, at the end of each phase | ✅ |
-| `plans/` | Claude | `/triage` and the end of each phase | Only `plans/README.md` |
-| `ref/` | You and Claude | Spec and errors by you; logs by Claude | ❌ |
+`plans/` (except its README) and `ref/` are kept out of git by default.
 
 ---
 
-## 🗺️ Design docs
+## Working with others
 
-The `design/` docs are written for **you** first. Diagrams show how things connect; tables hold the details, and neither repeats the other.
+By default the template is set up for one person on one machine: phase plans and `ref/` stay local. To share a project on GitHub, with teammates or just across your own machines, commit them too.
 
-Claude uses two maps:
+**1. Share the plans.** In `.gitignore`, delete these lines:
 
-| Map | Answers | When Claude reads it |
-|---|---|---|
-| `INDEX.md` | *Where* does code live, and what already exists? | Every message (it's tiny: one line per folder) |
-| `design/` | *How* do the parts connect? | Only the section a task touches, e.g. `SECURITY.md` for an auth task, or when unsure |
+```gitignore
+plans/*
+!plans/README.md
+ref/*
+!ref/.gitkeep
+```
 
-> [!NOTE]
-> `INDEX.md` is updated at the end of every phase, even with `DESIGN_DOCS=off`.
+Keep private files out by putting them in `ref/private/` and adding `ref/private/` to `.gitignore`.
 
-| Doc | Diagram |
+**2. Agree on a few rules.**
+
+| Rule | Why |
 |---|---|
-| `ARCHITECTURE.md` | Flowchart of users, modules, workers, stores and external services, grouped by layer |
-| `DATAFLOW.md` | ER diagram of models and relations, flowchart of data movement, sequence diagrams for long flows |
-| `SECURITY.md` | Trust-zone flowchart with the check at each boundary, plus a login sequence once auth exists |
-| `UX.md` | Small flowcharts for user flows that branch |
+| One person runs `/triage` at a time, on an up-to-date `main` | Two triages at once can create two phases with the same number |
+| Claim a phase before building: pull, set its row in `plans/README.md` to *In progress*, push | Two people won't build the same phase |
+| One branch per phase (`phase-05a-profile-pic`), merged by pull request | The code and its docs (INDEX, design, buildlog) land together |
+| Pull before `/phase N` | Claude reads the latest plans, INDEX.md and design docs |
 
-Shapes are consistent everywhere: `([ ])` user or client · `[ ]` module · `[( )]` data store · `{{ }}` external service.
+**What's shared and what's personal**
 
----
-
-## 🪙 How it saves tokens
-
-| Mechanism | Saving |
+| Shared in git | Personal (each person's own) |
 |---|---|
-| Workflows live in **skills** that load only when you type the command | Nothing workflow-related rides along on every message |
-| Phase reference material (`closing.md`) loads **only at the end of a phase** | The build itself carries a smaller skill |
-| Docs are written **once per phase**, never mid-build | No edit-then-re-edit of the same files |
-| Phases reference **spec sections**, not the whole spec | A long spec isn't re-read every phase |
-| A flat **`INDEX.md`** (one line per folder) rides along with every message | Claude knows where code lives and what already exists without reading docs or searching |
-| `design/` is read **only when a task touches that area**, one section at a time | Accurate on the tasks that need it, free on the ones that don't |
-| No write-only docs: finished phases aren't re-ticked, buildlogs don't list files | Nothing is written that nobody reads |
-| `FLAGS.md` holds bare switches; explanations live here in the README | ~60 tokens per message instead of ~400 |
-| Denied tools are **removed** from Claude's tool list | No subagent, loop or monitor definitions in context |
-| Dependencies, build output, lockfiles are **unreadable** | No accidental 50k-token file reads |
-| Folder rules (`src/CLAUDE.md`) load only when Claude works there | Code rules don't cost anything during planning |
-| Rules: grep first, read ranges, batch calls, edit don't rewrite | Fewer, smaller round trips |
-| `SHORT_REPLIES=on` | No recaps of code you can already see |
-
----
-
-## 🛠️ Customize
-
-| File | What to change |
-|---|---|
-| `CLAUDE.md` | Your one-line app description at the top. |
-| `FLAGS.md` | Phase size and behavior switches. |
-| `.claude/settings.json` | Tool switches and blocked files. Add your stack's build folders if they're missing. |
-| `src/CLAUDE.md` | Your code rules, one line each, and your exact commands under **Commands**. |
-| `INDEX.md` | Nothing: Claude maintains it. Fix a line by hand if it's ever wrong. |
-| `.gitignore` | Uncomment lines to keep `design/`, `buildlogs/`, `.claude/`, `CLAUDE.md`, `FLAGS.md` or `INDEX.md` out of your repo. |
+| `src/`, `design/`, `INDEX.md`, `buildlogs/` | Chat history and sessions |
+| `plans/`, `ref/` (after step 1) | `ref/private/` |
+| `CLAUDE.md`, `FLAGS.md`, `.claude/` | `~/.claude/CLAUDE.md` for your own rules in every project |
 
 > [!TIP]
-> Comments written as `<!-- ... -->` inside CLAUDE.md files are stripped before Claude reads them, so leftover placeholders cost nothing.
+> Phase numbers never change (new ones get letters like `05a`), and `ref/decisions.md` is only ever appended to, so merges rarely conflict. When `INDEX.md` or a design doc conflicts, keep both sides' lines.
 
 ---
 
-## ❓ FAQ
+## FAQ
 
 <details>
 <summary><b>I said "passed" and nothing happened.</b></summary>
-<br/>
 
-The `/phase` workflow only loads when you type it. In the same session as the build, *"passed"* works. After a `/clear`, type `/phase N verified`.
+After a `/clear`, type `/phase N verified` instead.
 </details>
 
 <details>
-<summary><b>Claude asked questions and stopped. Is that normal?</b></summary>
-<br/>
+<summary><b>Claude asked questions and stopped.</b></summary>
 
-Yes. Open questions are asked all at once before any code is written, so nothing gets built on a wrong guess. Answer them in one message and it continues.
+That's intended: questions come before any code. Answer them in one message and it continues.
 </details>
 
 <details>
-<summary><b>I don't want any testing.</b></summary>
-<br/>
+<summary><b>Claude's replies are too long (or too short).</b></summary>
 
-Set `TESTS=off` in `FLAGS.md`. Claude writes no tests and the Verify list becomes "build, start, quick manual check". Set `VERIFY=off` too if you want phases marked Done without a check.
-</details>
-
-<details>
-<summary><b>Can Claude run the commands and commit for me?</b></summary>
-<br/>
-
-Yes: `CLAUDE_RUNS_COMMANDS=on` and `CLAUDE_COMMITS=on`. Claude commits once per phase and never pushes.
-</details>
-
-<details>
-<summary><b>I asked for more changes after a phase was built. Are the docs out of date?</b></summary>
-<br/>
-
-Until you run `/save-context`, yes. Follow-up changes touch code only; `/save-context` updates every affected doc in one pass. If you confirm the phase passed first, Claude saves them for you.
-</details>
-
-<details>
-<summary><b>The session ran out in the middle of a phase.</b></summary>
-<br/>
-
-Claude saves a resume point in the phase README on its own. Run `/clear`, then the same `/phase N`; it picks up from the resume point.
-</details>
-
-<details>
-<summary><b>Does Claude still use ARCHITECTURE.md?</b></summary>
-<br/>
-
-Yes, when it matters. `INDEX.md` tells Claude *where* code lives on every message. A task that adds a module, an entry point or a cross-layer call also reads the Overview in `ARCHITECTURE.md`; auth tasks read `SECURITY.md`; model changes read `DATAFLOW.md`. Claude also reads them whenever it's unsure. Only the needed section is read.
+Change `REPLY_DETAIL` in `FLAGS.md`.
 </details>
 
 <details>
 <summary><b>How do I turn subagents back on?</b></summary>
-<br/>
 
 Delete the `"Agent"` line from `.claude/settings.json`.
 </details>
 
-<details>
-<summary><b>Should I commit <code>plans/</code> and <code>ref/</code>?</b></summary>
-<br/>
-
-By default no: they're working notes, and `ref/` may hold private details. Only `plans/README.md` is tracked, as a progress table. Edit `.gitignore` if you want them in.
-</details>
-
 ---
 
-## 💡 Tips
+## Tips
 
-- **One phase per session.** `/clear` between phases even with room left. A fresh session is cheaper and sharper.
-- **Match the model to the job.** Opus for `/triage` and tricky phases, Sonnet for routine ones.
-- **Prefer typed languages.** Type errors catch mistakes instantly, without a test run.
-- **Add a format-on-save hook** once your stack exists, so Claude never spends tokens on formatting.
-- **Files over chat.** Anything Claude must remember belongs in a file.
+- **One phase per session.** `/clear` between phases even with room left.
+- **Match the model to the job.** A stronger model for `/triage` and tricky phases, a cheaper one for routine ones.
+- **Run `/context`** to see what's using space.
 
 ---
 
 <div align="center">
 
-## 📄 License
-
-[MIT](LICENSE) · Created by **Vincent Herrera**
-
-Free to use, modify and share. Keep the copyright notice in copies of the template itself.
-
-<br/>
-
-**Happy building.** 🧱
+[MIT](LICENSE) · Created by **Vincent Herrera** · Happy building 🧱
 
 </div>
