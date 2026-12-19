@@ -25,6 +25,7 @@ Code `src/` · Design `design/` · Plan `plans/` · Reference `ref/` · History 
   - normal: at most 15 lines; adds a short why per change.
   - detailed: a walkthrough of each change.
   - Below detailed, never recap code or diffs.
+  - The cap counts every line, code blocks included. When asked for one thing (a message, a snippet, an answer), reply with only that: no preamble, side notes, tips or offers.
 - NARRATION=off: no text between tool calls; text only in the final reply or a question.
 - Edits: change existing files with Edit, old_string the shortest unique snippet. Write only new files, never over an existing one.
 - TESTS=off: no testing advice or test commands anywhere; the Verify list is the only check.

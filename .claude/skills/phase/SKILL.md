@@ -8,7 +8,7 @@ disable-model-invocation: true
 Build phase $0, or mark it verified if the user says it passed.
 
 ## Build
-1. Read the phase $0 README (`plans/phase-NN-*/README.md`, NN zero padded plus any letter, e.g. 03a; Resume point first). Read src/CLAUDE.md. For each Ref, Grep its section heading and read only that section. Read design/ only per CLAUDE.md.
+1. Read the phase $0 README (`plans/phase-NN-*/README.md`, NN zero padded plus any letter, e.g. 03a; Resume point first). Read src/CLAUDE.md. For each Ref, Grep its section heading and read only that section. Read the Requested items only if a task is unclear. Read design/ only per CLAUDE.md.
 2. If a phase in its plans/README.md "Depends on" is not Built or Done, say which and stop.
 3. If the README has Open questions, ask them all in one message and stop. Keep the answers in context; they are written in the closing pass.
 4. Build every task without stopping. The README's Tasks are the plan: no todo list, no plan mode. Ask only on real blockers (data loss, conflicting requirements).

@@ -80,6 +80,7 @@ BUILDLOGS=on
 CLAUDE_RUNS_COMMANDS=off
 CLAUDE_COMMITS=off
 REPLY_DETAIL=minimal
+NARRATION=off
 ```
 
 | Flag | What it does |
@@ -93,6 +94,7 @@ REPLY_DETAIL=minimal
 | `CLAUDE_RUNS_COMMANDS` | `on`: Claude runs installs, builds and checks itself. `off`: it gives you the commands. |
 | `CLAUDE_COMMITS` | `on`: Claude commits once per phase, never pushes. |
 | `REPLY_DETAIL` | How much Claude says in chat: `none`, `minimal` (default), `normal`, `detailed`. |
+| `NARRATION` | `off`: no chat text between tool calls, only the final reply. `on`: progress notes. |
 
 Tools are switched off in `.claude/settings.json` under `permissions.deny`. Subagents, scheduled tasks, and reads of dependencies, build output, lockfiles and `.env` are blocked by default. Delete a line to allow it.
 
@@ -127,7 +129,7 @@ my-app/
 ├── START.md       Your task inbox
 ├── src/           Your app code (src/CLAUDE.md: code rules and commands)
 ├── design/        Architecture, data flow, security, UI/UX docs with diagrams
-├── plans/         One folder per phase; plans/README.md is the status table
+├── plans/         One folder per phase; plans/README.md is the status table; requests/ archives START.md
 ├── ref/           Your context: spec, notes, API docs, samples, anything Claude should use
 ├── buildlogs/     Why things changed, one note per phase
 └── .claude/       Settings and the /triage, /phase, /save-context skills
